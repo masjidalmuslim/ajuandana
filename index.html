@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="description" content="Sistem Pengajuan Dana Yayasan Miftahul Tanwir Al Muslim">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Ajuandana YMTAM — Sistem Pengajuan Dana</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F0F4F8;--surface:#fff;--surface-alt:#E8EFF6;--border:#CBD5E1;
+  --text-primary:#1A2535;--text-secondary:#4A6080;--text-muted:#8099B4;
+  --accent:#2563EB;--accent-light:#EFF6FF;--accent-hover:#1D4ED8;
+  --success:#059669;--success-light:#ECFDF5;
+  --warning:#D97706;--warning-light:#FFFBEB;
+  --danger:#DC2626;--danger-light:#FEF2F2;
+  --info:#0891B2;--info-light:#ECFEFF;
+  --shadow:0 1px 3px rgba(26,37,53,.08),0 4px 16px rgba(26,37,53,.06);
+  --shadow-sm:0 1px 2px rgba(26,37,53,.06);
+  --radius:12px;--radius-sm:8px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1824;--surface:#182233;--surface-alt:#1E2D42;--border:#2A3F5A;
+  --text-primary:#E8F0F9;--text-secondary:#94AECB;--text-muted:#5A7899;
+  --accent-light:#1E3A6E;--success-light:#052E20;--warning-light:#3D2800;
+  --danger-light:#3D0808;--info-light:#022B35;
+}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* ── AUTH SCREEN ── */
+#auth-screen{
+  position:fixed;inset:0;z-index:999;
+  background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#0891b2 100%);
+  display:flex;align-items:center;justify-content:flex-start;padding:20px 20px 20px 7vw;
+}
+@media(max-width:700px){#auth-screen{justify-content:center;padding:20px}}
+.auth-card{background:var(--surface);border-radius:20px;box-shadow:0 32px 80px rgba(0,0,0,.3);width:100%;max-width:340px;overflow:hidden}
+.auth-hero{background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:28px 32px 24px;text-align:center;color:#fff}
+.auth-logo{font-size:38px;margin-bottom:8px}
+.auth-title{font-family:'Lora',serif;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.auth-sub{font-size:12px;opacity:.75;margin-top:4px}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border)}
+.auth-tab{flex:1;padding:13px;text-align:center;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--text-muted);border:none;background:none;transition:.15s;font-family:inherit}
+.auth-tab.active{color:var(--accent);border-bottom:2px solid var(--accent)}
+.auth-panel{padding:24px 28px 28px;display:none}
+.auth-panel.active{display:block}
+
+/* form */
+.f-group{margin-bottom:16px}
+.f-label{display:block;font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.f-label em{color:var(--danger);font-style:normal}
+.f-wrap{position:relative}
+.f-input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text-primary);font-size:14px;font-family:inherit;transition:.15s}
+.f-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.f-input.error{border-color:var(--danger)}
+.f-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;font-size:16px;color:var(--text-muted);padding:4px}
+.f-hint{font-size:11.5px;color:var(--text-muted);margin-top:4px}
+.f-err{font-size:12px;color:var(--danger);margin-top:4px;font-weight:600}
+.f-select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text-primary);font-size:14px;font-family:inherit;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238099B4' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.f-select:focus{outline:none;border-color:var(--accent)}
+.btn-auth{width:100%;padding:11px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;transition:.15s;margin-top:4px}
+.btn-auth:hover{background:var(--accent-hover)}
+.btn-auth:disabled{opacity:.5;cursor:not-allowed}
+.auth-link{font-size:12.5px;color:var(--accent);cursor:pointer;text-align:center;display:block;margin-top:14px;font-weight:600}
+.auth-link:hover{text-decoration:underline}
+.auth-info-box{background:var(--accent-light);border:1px solid #BFDBFE;border-radius:var(--radius-sm);padding:10px 14px;font-size:12.5px;color:var(--text-secondary);margin-bottom:16px;line-height:1.5}
+.auth-success-box{background:var(--success-light);border:1px solid #A7F3D0;border-radius:var(--radius-sm);padding:10px 14px;font-size:12.5px;color:var(--success);margin-bottom:16px;font-weight:600;text-align:center}
+
+/* ── APP SHELL ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:240px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{flex:1;overflow-x:hidden}
+.brand{padding:18px 20px 14px;border-bottom:1px solid var(--border)}
+.brand-name{font-family:'Lora',serif;font-weight:600;font-size:18px;color:var(--accent);letter-spacing:-.02em}
+.brand-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.nav{padding:12px 10px;flex:1}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--text-muted);padding:10px 10px 4px;text-transform:uppercase}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:none;background:none;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;transition:all .15s}
+.nav-btn:hover{background:var(--surface-alt);color:var(--text-primary)}
+.nav-btn.active{background:var(--accent-light);color:var(--accent);font-weight:600}
+.nav-btn .icon{font-size:16px;width:20px;text-align:center}
+.nav-btn .nbadge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:1px 6px;min-width:18px;text-align:center}
+.sidebar-user{padding:12px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.su-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff}
+.su-info{flex:1;min-width:0}
+.su-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su-role{font-size:11px;color:var(--text-muted)}
+.su-logout{width:28px;height:28px;border:none;background:var(--surface-alt);border-radius:6px;cursor:pointer;font-size:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);transition:.15s}
+.su-logout:hover{background:var(--danger-light);color:var(--danger)}
+
+/* header / btn */
+.page-header{padding:22px 32px 18px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.page-title{font-size:18px;font-weight:700}
+.page-desc{font-size:13px;color:var(--text-secondary);margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;border:none;transition:.15s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{background:none;color:var(--text-secondary);border:1px solid var(--border)}.btn-ghost:hover{background:var(--surface-alt)}
+.btn-success{background:var(--success);color:#fff}.btn-success:hover{opacity:.9}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{opacity:.9}
+.btn-warning{background:var(--warning);color:#fff}.btn-warning:hover{opacity:.9}
+.btn-sm{padding:6px 12px;font-size:12.5px}
+.content{padding:26px 32px}
+
+/* stats */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+.stat-card{background:var(--surface);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.stat-num{font-size:28px;font-weight:700;line-height:1}
+.stat-label{font-size:12px;color:var(--text-muted);margin-top:5px;font-weight:500}
+.stat-card.c-blue .stat-num{color:var(--accent)}
+.stat-card.c-orange .stat-num{color:var(--warning)}
+.stat-card.c-green .stat-num{color:var(--success)}
+.stat-card.c-red .stat-num{color:var(--danger)}
+
+/* flow */
+.flow-section{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-sm)}
+.flow-title{font-size:14px;font-weight:700;margin-bottom:18px}
+.flow-diagram{display:flex;align-items:center;overflow-x:auto;padding-bottom:4px}
+.flow-node{flex-shrink:0;text-align:center}
+.flow-box{display:inline-flex;flex-direction:column;align-items:center;padding:12px 16px;border-radius:var(--radius-sm);border:2px solid;min-width:110px}
+.flow-box .ficon{font-size:22px;margin-bottom:6px}
+.flow-box .fname{font-size:12px;font-weight:600}
+.flow-box .frole{font-size:10px;margin-top:2px;opacity:.7}
+.flow-box.blue{border-color:var(--accent);background:var(--accent-light);color:var(--accent)}
+.flow-box.orange{border-color:var(--warning);background:var(--warning-light);color:var(--warning)}
+.flow-box.green{border-color:var(--success);background:var(--success-light);color:var(--success)}
+.flow-arrow{display:flex;flex-direction:column;align-items:center;padding:0 6px;gap:2px;flex-shrink:0}
+.arrow-line{width:36px;height:2px;background:var(--border);position:relative}
+.arrow-line::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--border)}
+.arrow-label{font-size:10px;color:var(--text-muted);font-weight:500;white-space:nowrap}
+
+/* table */
+.table-section{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-sm)}
+.table-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.table-title{font-size:14px;font-weight:700}
+.search-wrap{position:relative}
+.search-input{padding:7px 12px 7px 34px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);font-size:13px;color:var(--text-primary);font-family:inherit;width:220px}
+.search-input:focus{outline:none;border-color:var(--accent)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 16px;text-align:left;font-size:11.5px;font-weight:700;color:var(--text-muted);background:var(--surface-alt);border-bottom:1px solid var(--border);letter-spacing:.04em}
+td{padding:12px 16px;font-size:13.5px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface-alt)}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600}
+.badge-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.badge.pending{background:var(--warning-light);color:var(--warning)}.badge.pending .badge-dot{background:var(--warning)}
+.badge.approved{background:var(--success-light);color:var(--success)}.badge.approved .badge-dot{background:var(--success)}
+.badge.revision{background:#FFF7ED;color:#C2410C}.badge.revision .badge-dot{background:#C2410C}
+.badge.done{background:#F0FDF4;color:#15803D}.badge.done .badge-dot{background:#15803D}
+
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,24,36,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.2);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;transform:translateY(10px);transition:transform .2s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:700}
+.modal-close{width:30px;height:30px;border:none;background:var(--surface-alt);border-radius:6px;cursor:pointer;font-size:16px;color:var(--text-secondary);display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--border)}
+.modal-body{padding:20px 24px}
+.modal-foot{padding:14px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--text-secondary);margin-bottom:5px}
+.form-label span{color:var(--danger)}
+.form-input,.form-select,.form-textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text-primary);font-size:13.5px;font-family:inherit;transition:.15s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.form-textarea{resize:vertical;min-height:88px;line-height:1.6}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-hint{font-size:11.5px;color:var(--text-muted);margin-top:4px}
+.detail-panel{background:var(--surface-alt);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:14px}
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.detail-row:last-child{margin-bottom:0}
+.detail-key{font-size:12px;color:var(--text-muted);font-weight:600;flex-shrink:0}
+.detail-val{font-size:13px;font-weight:500;text-align:right}
+.detail-val.amount{font-size:15px;font-weight:700;color:var(--success)}
+.timeline{margin-top:16px}
+.timeline-title{font-size:12.5px;font-weight:700;color:var(--text-secondary);margin-bottom:12px}
+.timeline-item{display:flex;gap:12px;margin-bottom:14px;position:relative}
+.timeline-item::before{content:'';position:absolute;left:15px;top:28px;width:1px;height:calc(100% + 2px);background:var(--border)}
+.timeline-item:last-child::before{display:none}
+.tl-dot{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid;background:var(--surface)}
+.tl-dot.blue{border-color:var(--accent);color:var(--accent)}
+.tl-dot.orange{border-color:var(--warning);color:var(--warning)}
+.tl-dot.green{border-color:var(--success);color:var(--success)}
+.tl-dot.red{border-color:var(--danger);color:var(--danger)}
+.tl-content{flex:1}
+.tl-action{font-size:13px;font-weight:600}
+.tl-meta{font-size:11.5px;color:var(--text-muted);margin-top:1px}
+.tl-note{font-size:12.5px;color:var(--text-secondary);background:var(--surface-alt);border-radius:var(--radius-sm);padding:8px 10px;margin-top:6px;border-left:3px solid var(--border);font-style:italic}
+
+/* user cards */
+.user-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:24px}
+.user-mgr-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:20px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.user-mgr-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.user-mgr-card.role-admin::before{background:#7C3AED}
+.user-mgr-card.role-ketua::before{background:var(--accent)}
+.user-mgr-card.role-kaprogram::before{background:var(--warning)}
+.user-mgr-card.role-bendahara::before{background:var(--success)}
+.umc-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.umc-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;flex-shrink:0}
+.umc-name{font-size:15px;font-weight:700}
+.umc-jabatan{font-size:12px;color:var(--text-muted);margin-top:2px}
+.umc-body{font-size:13px;color:var(--text-secondary)}
+.umc-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.umc-row:last-child{margin-bottom:0}
+.umc-row .ic{font-size:14px;width:18px;flex-shrink:0}
+.umc-actions{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.role-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;display:inline-block;margin-top:3px}
+.rp-purple{background:#EDE9FE;color:#7C3AED}
+.rp-blue{background:var(--accent-light);color:var(--accent)}
+.rp-orange{background:var(--warning-light);color:var(--warning)}
+.rp-green{background:var(--success-light);color:var(--success)}
+
+/* empty / toast */
+.empty{text-align:center;padding:48px 24px;color:var(--text-muted)}
+.empty .eicon{font-size:40px;margin-bottom:12px}
+.empty p{font-size:14px}
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:400;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--text-primary);color:var(--surface);padding:12px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);animation:slide-in .25s ease}
+@keyframes slide-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.toast.success{background:var(--success)}.toast.error{background:var(--danger)}.toast.warning{background:var(--warning)}
+.view{display:none}.view.active{display:block}
+.prog-name{font-weight:600}.prog-desc{font-size:12px;color:var(--text-muted);margin-top:1px}
+.amount-cell{font-weight:600}
+@media(max-width:768px){
+  .shell{flex-direction:column}.sidebar{width:100%;height:auto;position:static}
+  .page-header{padding:16px 20px}.content{padding:18px}
+  .stats-row{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}
+  .user-grid{grid-template-columns:1fr}
+}
+
+.logo-img{max-width:72px;max-height:72px;object-fit:contain;border-radius:12px;background:#fff;padding:4px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{flex-shrink:0;font-size:26px;line-height:1;display:flex}
+.brand-logo img{width:38px;height:38px;object-fit:contain;border-radius:8px}
+.logo-preview{width:120px;height:120px;border:2px dashed var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:48px;background:var(--surface-alt);margin:0 auto 14px;overflow:hidden}
+.logo-preview img{max-width:100%;max-height:100%;object-fit:contain}
+.foto-prev{height:120px;border:2px dashed var(--border);border-radius:var(--radius-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;background:var(--surface-alt);overflow:hidden}
+.foto-prev:hover{border-color:var(--accent)}
+.foto-prev img{width:100%;height:100%;object-fit:cover}
+.bg-preview{width:100%;height:170px;border:2px dashed var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#1d4ed8 55%,#0891b2);background-size:cover;background-position:center;margin-bottom:14px;color:#fff;font-size:12.5px;font-weight:600;overflow:hidden}
+.auth-foot{padding:12px 20px 16px;text-align:center;font-size:12px;font-weight:700;color:var(--text-secondary);border-top:1px solid var(--border);background:var(--surface-alt)}
+</style>
+</head>
+<body>
+
+<!-- ════════════ AUTH SCREEN ════════════ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-hero">
+      <div class="auth-logo" id="auth-logo">📋</div>
+      <div class="auth-title">Ajuandana YMTAM</div>
+      <div class="auth-sub">Sistem Pengajuan Dana</div>
+    </div>
+
+    <!-- tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Masuk</button>
+      <button class="auth-tab" onclick="switchTab('forgot')">Lupa Password</button>
+    </div>
+
+    <!-- LOGIN PANEL -->
+    <div class="auth-panel active" id="tab-login">
+      <div id="login-err" class="f-err" style="margin-bottom:12px;display:none"></div>
+      <div class="f-group">
+        <label class="f-label">Username <em>*</em></label>
+        <input class="f-input" id="l-username" type="text" placeholder="Masukkan username Anda" autocomplete="username">
+      </div>
+      <div class="f-group">
+        <label class="f-label">Password <em>*</em></label>
+        <div class="f-wrap">
+          <input class="f-input" id="l-password" type="password" placeholder="Masukkan password Anda" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button class="f-eye" type="button" onclick="togglePwd('l-password',this)">👁</button>
+        </div>
+      </div>
+      <button class="btn-auth" onclick="doLogin()">Masuk →</button>
+      <span class="auth-link" onclick="switchTab('forgot')">Lupa password?</span>
+    </div>
+
+    <!-- LUPA PASSWORD PANEL -->
+    <div class="auth-panel" id="tab-forgot">
+      <div id="forgot-success" class="auth-success-box" style="display:none"></div>
+      <div id="forgot-err" class="f-err" style="margin-bottom:12px;display:none"></div>
+      <div class="auth-info-box">Masukkan username dan nomor telepon yang terdaftar. Password baru akan ditampilkan setelah verifikasi.</div>
+      <div class="f-group">
+        <label class="f-label">Username <em>*</em></label>
+        <input class="f-input" id="fp-username" type="text" placeholder="Username Anda">
+      </div>
+      <div class="f-group">
+        <label class="f-label">Nomor Telepon Terdaftar <em>*</em></label>
+        <input class="f-input" id="fp-telepon" type="tel" placeholder="cth. 628123456789">
+      </div>
+      <button class="btn-auth" onclick="doForgot()">Verifikasi & Reset Password</button>
+      <span class="auth-link" onclick="switchTab('login')">← Kembali ke login</span>
+    </div>
+    <div class="auth-foot">Yayasan Miftahul Tanwir Al Muslim</div>
+  </div>
+</div>
+
+<!-- ════════════ APP SHELL ════════════ -->
+<div class="shell" id="app-shell" style="display:none">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo" id="brand-logo">📋</div>
+      <div>
+        <div class="brand-name">Ajuandana YMTAM</div>
+        <div class="brand-sub">Sistem Pengajuan Dana</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Menu</div>
+      <button class="nav-btn active" id="nav-dashboard" onclick="showView('dashboard')"><span class="icon">🏠</span> Dashboard</button>
+      <button class="nav-btn" id="nav-pengajuan" onclick="showView('pengajuan')">
+        <span class="icon">📋</span> Semua Pengajuan
+        <span class="nbadge" id="badge-pending" style="display:none">0</span>
+      </button>
+      <button class="nav-btn" id="nav-buat" onclick="openModalBuat()"><span class="icon">➕</span> Buat Pengajuan</button>
+      <div class="nav-label" style="margin-top:8px" id="nav-kelola-label">Kelola</div>
+      <button class="nav-btn" id="nav-users" onclick="showView('users')"><span class="icon">👥</span> Manajemen Pengguna</button>
+      <button class="nav-btn" id="nav-pengaturan" onclick="showView('pengaturan')"><span class="icon">⚙️</span> Pengaturan WA</button>
+      <button class="nav-btn" id="nav-logo" onclick="openModalLogo()"><span class="icon">🖼️</span> Logo Aplikasi</button>
+      <button class="nav-btn" id="nav-bg" onclick="openModalBg()"><span class="icon">🌄</span> Latar Belakang</button>
+      <div class="nav-label" style="margin-top:8px">Panduan</div>
+      <button class="nav-btn" id="nav-alur" onclick="showView('alur')"><span class="icon">🔄</span> Alur Pengajuan</button>
+    </nav>
+    <div class="sidebar-user">
+      <div class="su-avatar" id="su-avatar">?</div>
+      <div class="su-info">
+        <div class="su-name" id="su-name">—</div>
+        <div class="su-role" id="su-role">—</div>
+      </div>
+      <button class="su-logout" title="Keluar" onclick="doLogout()">↩</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title" id="header-title">Dashboard</div>
+          <div class="page-desc" id="header-desc">Selamat datang.</div>
+        </div>
+        <button class="btn btn-primary" id="dash-cta" onclick="openModalBuat()">➕ Buat Pengajuan</button>
+      </div>
+      <div class="content">
+        <div class="stats-row">
+          <div class="stat-card c-blue"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total Pengajuan</div></div>
+          <div class="stat-card c-orange"><div class="stat-num" id="stat-pending">0</div><div class="stat-label">Menunggu Review</div></div>
+          <div class="stat-card c-green"><div class="stat-num" id="stat-approved">0</div><div class="stat-label">Disetujui</div></div>
+          <div class="stat-card c-red"><div class="stat-num" id="stat-revision">0</div><div class="stat-label">Perlu Perbaikan</div></div>
+        </div>
+        <div class="table-section">
+          <div class="table-header">
+            <div class="table-title">Pengajuan Terbaru</div>
+            <button class="btn btn-ghost btn-sm" onclick="showView('pengajuan')">Lihat Semua →</button>
+          </div>
+          <table><thead><tr><th>ID</th><th>Program</th><th>Jumlah</th><th>Status</th><th>Tanggal</th><th></th></tr></thead>
+          <tbody id="table-dash"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENGAJUAN -->
+    <div class="view" id="view-pengajuan">
+      <div class="page-header">
+        <div><div class="page-title">Semua Pengajuan Dana</div><div class="page-desc">Daftar seluruh pengajuan dan status prosesnya.</div></div>
+        <button class="btn btn-primary" id="btn-buat2" onclick="openModalBuat()">➕ Buat Pengajuan</button>
+      </div>
+      <div class="content">
+        <div class="table-section">
+          <div class="table-header">
+            <div class="table-title">Daftar Pengajuan</div>
+            <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" type="text" placeholder="Cari pengajuan..." oninput="filterTable(this.value)"></div>
+          </div>
+          <table><thead><tr><th>ID</th><th>Program / Kegiatan</th><th>Jumlah Dana</th><th>Pengaju</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+          <tbody id="table-main"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAJEMEN PENGGUNA -->
+    <div class="view" id="view-users">
+      <div class="page-header">
+        <div><div class="page-title">👥 Manajemen Pengguna</div><div class="page-desc">Kelola akun yang dapat mengakses Ajuandana YMTAM.</div></div>
+        <button class="btn btn-primary" onclick="openModalUser()">➕ Tambah Pengguna</button>
+      </div>
+      <div class="content">
+        <div class="user-grid" id="user-grid"></div>
+      </div>
+    </div>
+
+    <!-- PENGATURAN WA -->
+    <div class="view" id="view-pengaturan">
+      <div class="page-header">
+        <div><div class="page-title">⚙️ Pengaturan WhatsApp</div><div class="page-desc">Nomor WA diambil otomatis dari data pengguna terdaftar.</div></div>
+      </div>
+      <div class="content">
+        <div class="table-section" style="padding:24px;max-width:540px">
+          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:18px;line-height:1.6">Nomor WhatsApp setiap pengguna diambil dari data saat pendaftaran. Sistem akan mengirim pesan ke nomor yang terdaftar sesuai peran masing-masing.</div>
+          <div id="wa-info-list"></div>
+          <div style="background:var(--accent-light);border:1px solid #BFDBFE;border-radius:var(--radius-sm);padding:12px 14px;margin-top:14px">
+            <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px">ℹ️ Cara Kerja</div>
+            <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.6">Setiap aksi (kirim pengajuan, setujui, kembalikan, selesai) akan membuka WhatsApp dengan pesan terisi otomatis. Tekan <strong>Kirim</strong> di WhatsApp untuk mengirimnya.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALUR -->
+    <div class="view" id="view-alur">
+      <div class="page-header">
+        <div><div class="page-title">Alur Pengajuan Dana</div><div class="page-desc">Diagram proses dari Ketua Program hingga Bendahara.</div></div>
+      </div>
+      <div class="content">
+        <div class="flow-section">
+          <div class="flow-title">📌 Diagram Alur</div>
+          <div class="flow-diagram">
+            <div class="flow-node"><div class="flow-box blue"><div class="ficon">📝</div><div class="fname">Ketua Program</div><div class="frole">Membuat Pengajuan</div></div></div>
+            <div class="flow-arrow"><div class="arrow-label">Kirim</div><div class="arrow-line"></div></div>
+            <div class="flow-node"><div class="flow-box orange"><div class="ficon">👤</div><div class="fname">Ketua Umum</div><div class="frole">Review & Keputusan</div></div></div>
+            <div class="flow-arrow"><div class="arrow-label">✅ Setuju</div><div class="arrow-line"></div></div>
+            <div class="flow-node"><div class="flow-box green"><div class="ficon">💰</div><div class="fname">Bendahara</div><div class="frole">Proses Pembayaran</div></div></div>
+          </div>
+          <div style="margin-top:16px;padding:12px 14px;background:var(--danger-light);border-radius:var(--radius-sm);border:1px solid #FECACA;display:flex;align-items:flex-start;gap:10px">
+            <span style="font-size:16px;flex-shrink:0">↩️</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--danger);margin-bottom:3px">Jika Tidak Setuju / Perlu Perbaikan</div>
+              <div style="font-size:12.5px;color:var(--text-secondary)">Ketua Umum mengirim kembali ke Ketua Program disertai catatan yang harus diperbaiki. Ketua Program dapat merevisi dan mengajukan ulang. Bendahara juga dapat mengembalikan pengajuan ke Ketua Umum disertai catatan bila ada kendala pembayaran.</div>
+            </div>
+          </div>
+        </div>
+        <div class="flow-section">
+          <div class="flow-title">📋 Keterangan Status</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface-alt);border-radius:var(--radius-sm)"><span class="badge pending"><span class="badge-dot"></span>Menunggu Review</span><span style="font-size:12.5px;color:var(--text-secondary)">Menunggu keputusan Ketua Umum.</span></div>
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface-alt);border-radius:var(--radius-sm)"><span class="badge approved"><span class="badge-dot"></span>Disetujui</span><span style="font-size:12.5px;color:var(--text-secondary)">Diteruskan ke Bendahara.</span></div>
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface-alt);border-radius:var(--radius-sm)"><span class="badge revision"><span class="badge-dot"></span>Perlu Perbaikan</span><span style="font-size:12.5px;color:var(--text-secondary)">Dikembalikan ke Ketua Program.</span></div>
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface-alt);border-radius:var(--radius-sm)"><span class="badge done"><span class="badge-dot"></span>Selesai</span><span style="font-size:12.5px;color:var(--text-secondary)">Pembayaran telah diproses Bendahara.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- ══ MODAL TAMBAH/EDIT USER ══ -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-user-title">➕ Tambah Pengguna</div>
+      <button class="modal-close" onclick="closeModal('modal-user')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="u-edit-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap <span>*</span></label>
+          <input class="form-input" id="u-nama" type="text" placeholder="cth. Budi Santoso">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username <span>*</span></label>
+          <input class="form-input" id="u-username" type="text" placeholder="cth. budisantoso">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jabatan <span>*</span></label>
+        <input class="form-input" id="u-jabatan" type="text" placeholder="cth. Ketua Umum Periode 2024-2025">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jenis Kelamin <span>*</span></label>
+        <select class="form-select" id="u-jk">
+          <option value="">— Pilih —</option>
+          <option value="L">Laki-laki</option>
+          <option value="P">Perempuan</option>
+        </select>
+        <div class="form-hint">Dipakai untuk sapaan "Bapak" / "Ibu" di dashboard.</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">No. Telepon / WA <span>*</span></label>
+          <input class="form-input" id="u-telepon" type="tel" placeholder="628xxxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hak Akses <span>*</span></label>
+          <select class="form-select" id="u-hak">
+            <option value="">— Pilih —</option>
+            <option value="admin">Admin</option>
+            <option value="ketua">Ketua Umum</option>
+            <option value="kaprogram">Ketua Program</option>
+            <option value="bendahara">Bendahara</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="pwd-label">Password <span>*</span></label>
+        <div style="position:relative">
+          <input class="form-input" id="u-password" type="password" placeholder="Minimal 6 karakter" style="padding-right:40px">
+          <button type="button" onclick="togglePwd('u-password',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;font-size:16px;color:var(--text-muted)">👁</button>
+        </div>
+        <div class="form-hint" id="pwd-hint">Kosongkan untuk tidak mengubah password (saat edit).</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-user')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanUser()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL BUAT PENGAJUAN ══ -->
+<div class="modal-overlay" id="modal-buat">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">📝 Buat Pengajuan Dana</div><button class="modal-close" onclick="closeModal('modal-buat')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Nama Program / Kegiatan <span>*</span></label><input class="form-input" id="f-program" type="text" placeholder="cth. Workshop Kepemimpinan 2025"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Jumlah Dana (Rp) <span>*</span></label><input class="form-input" id="f-jumlah" type="number" placeholder="cth. 5000000" min="0"></div>
+        <div class="form-group"><label class="form-label">Tanggal Kegiatan <span>*</span></label><input class="form-input" id="f-tanggal" type="date"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Deskripsi & Rincian Penggunaan <span>*</span></label><textarea class="form-textarea" id="f-deskripsi" placeholder="Jelaskan tujuan, rincian kebutuhan dana, dan justifikasi pengajuan..."></textarea></div>
+      <div class="form-group"><label class="form-label">Foto Lampiran <span style="color:var(--text-muted);font-weight:400">(opsional, maks. 2 foto)</span></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label for="buat-foto-file-0" style="display:block"><div class="foto-prev" id="buat-foto-prev-0"></div></label><input type="file" accept="image/*" id="buat-foto-file-0" style="display:none" onchange="pilihFoto(this,'buat',0)"><button type="button" class="btn btn-ghost btn-sm" id="buat-foto-rm-0" style="display:none;width:100%;margin-top:6px" onclick="hapusFoto('buat',0)">🗑 Hapus</button></div><div><label for="buat-foto-file-1" style="display:block"><div class="foto-prev" id="buat-foto-prev-1"></div></label><input type="file" accept="image/*" id="buat-foto-file-1" style="display:none" onchange="pilihFoto(this,'buat',1)"><button type="button" class="btn btn-ghost btn-sm" id="buat-foto-rm-1" style="display:none;width:100%;margin-top:6px" onclick="hapusFoto('buat',1)">🗑 Hapus</button></div></div><div class="form-hint">Klik kotak untuk memilih foto (JPG/PNG, maks. 5 MB).</div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-buat')">Batal</button>
+      <button class="btn btn-primary" onclick="submitPengajuan()">📤 Kirim ke Ketua Umum</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DETAIL ══ -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="detail-title">Detail Pengajuan</div><button class="modal-close" onclick="closeModal('modal-detail')">✕</button></div>
+    <div class="modal-body" id="detail-body"></div>
+    <div class="modal-foot" id="detail-foot"></div>
+  </div>
+</div>
+
+<!-- ══ MODAL KEPUTUSAN ══ -->
+<div class="modal-overlay" id="modal-keputusan">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">⚖️ Keputusan Ketua Umum</div><button class="modal-close" onclick="closeModal('modal-keputusan')">✕</button></div>
+    <div class="modal-body">
+      <div id="keputusan-info" style="margin-bottom:16px"></div>
+      <div class="form-group">
+        <label class="form-label">Catatan Ketua Umum <span>*</span></label>
+        <textarea class="form-textarea" id="f-catatan" placeholder="Tulis catatan, instruksi, atau alasan keputusan..."></textarea>
+        <div class="form-hint">Catatan ini dikirim ke Bendahara (disetujui) atau ke Ketua Program (dikembalikan).</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-keputusan')">Batal</button>
+      <button class="btn btn-warning" onclick="keputusan('revision')">↩️ Kembalikan</button>
+      <button class="btn btn-success" onclick="keputusan('approved')">✅ Setuju & Teruskan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL REVISI ══ -->
+<div class="modal-overlay" id="modal-revisi">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">✏️ Revisi Pengajuan</div><button class="modal-close" onclick="closeModal('modal-revisi')">✕</button></div>
+    <div class="modal-body">
+      <div id="revisi-catatan" style="margin-bottom:16px"></div>
+      <div class="form-group"><label class="form-label">Program / Kegiatan</label><input class="form-input" id="rev-program" type="text"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Jumlah Dana (Rp)</label><input class="form-input" id="rev-jumlah" type="number"></div>
+        <div class="form-group"><label class="form-label">Tanggal Kegiatan</label><input class="form-input" id="rev-tanggal" type="date"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Deskripsi & Rincian</label><textarea class="form-textarea" id="rev-deskripsi"></textarea></div>
+      <div class="form-group"><label class="form-label">Foto Lampiran <span style="color:var(--text-muted);font-weight:400">(opsional, maks. 2 foto)</span></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label for="rev-foto-file-0" style="display:block"><div class="foto-prev" id="rev-foto-prev-0"></div></label><input type="file" accept="image/*" id="rev-foto-file-0" style="display:none" onchange="pilihFoto(this,'rev',0)"><button type="button" class="btn btn-ghost btn-sm" id="rev-foto-rm-0" style="display:none;width:100%;margin-top:6px" onclick="hapusFoto('rev',0)">🗑 Hapus</button></div><div><label for="rev-foto-file-1" style="display:block"><div class="foto-prev" id="rev-foto-prev-1"></div></label><input type="file" accept="image/*" id="rev-foto-file-1" style="display:none" onchange="pilihFoto(this,'rev',1)"><button type="button" class="btn btn-ghost btn-sm" id="rev-foto-rm-1" style="display:none;width:100%;margin-top:6px" onclick="hapusFoto('rev',1)">🗑 Hapus</button></div></div><div class="form-hint">Klik kotak untuk memilih foto (JPG/PNG, maks. 5 MB).</div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-revisi')">Batal</button>
+      <button class="btn btn-primary" onclick="submitRevisi()">📤 Ajukan Ulang</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL BENDAHARA ══ -->
+<div class="modal-overlay" id="modal-bendahara">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">💰 Proses Pembayaran</div><button class="modal-close" onclick="closeModal('modal-bendahara')">✕</button></div>
+    <div class="modal-body" id="bend-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-bendahara')">Tutup</button>
+      <button class="btn btn-warning" onclick="kembalikanBendahara()">↩️ Kembalikan ke Ketua Umum</button>
+      <button class="btn btn-success" onclick="selesaikanPembayaran()">✅ Tandai Pembayaran Selesai</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL HAPUS PENGAJUAN ══ -->
+<div class="modal-overlay" id="modal-hapus">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head"><div class="modal-title">🗑 Hapus Pengajuan</div><button class="modal-close" onclick="closeModal('modal-hapus')">✕</button></div>
+    <div class="modal-body">
+      <div id="hapus-info"></div>
+      <div style="background:var(--danger-light);border:1px solid #FECACA;border-radius:var(--radius-sm);padding:12px 14px;font-size:12.5px;color:var(--danger);line-height:1.6;margin-top:12px"><strong>Perhatian:</strong> pengajuan beserta riwayat dan foto lampirannya akan dihapus permanen dan tidak dapat dikembalikan.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-hapus')">Batal</button>
+      <button class="btn btn-danger" onclick="konfirmasiHapus()">🗑 Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL LATAR BELAKANG ══ -->
+<div class="modal-overlay" id="modal-bg">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head"><div class="modal-title">🌄 Latar Belakang Halaman Login</div><button class="modal-close" onclick="closeModal('modal-bg')">✕</button></div>
+    <div class="modal-body">
+      <div class="bg-preview" id="bg-preview">Tampilan bawaan (gradasi biru)</div>
+      <div class="form-group">
+        <label class="form-label">Unggah Foto Latar Belakang</label>
+        <input class="form-input" id="bg-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="pilihBg(this)">
+        <div class="form-hint">Format JPG, PNG atau WEBP. Maksimal 5 MB. Disarankan foto landscape beresolusi tinggi.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="resetBg()">♻️ Kembalikan Default</button>
+      <button class="btn btn-primary" onclick="simpanBg()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL FOTO ══ -->
+<div class="modal-overlay" id="modal-foto" onclick="closeModal('modal-foto')">
+  <img id="foto-big" alt="Foto" style="max-width:92vw;max-height:88vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+</div>
+
+<!-- ══ MODAL NOTIF PEMBAYARAN ══ -->
+<div class="modal-overlay" id="modal-notif">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head"><div class="modal-title">✅ Pembayaran Selesai</div><button class="modal-close" onclick="closeModal('modal-notif')">✕</button></div>
+    <div class="modal-body">
+      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6">Status pengajuan telah diubah menjadi <strong>Selesai</strong>. Kirim notifikasi WhatsApp ke pihak berikut:</div>
+      <div id="notif-list"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-primary" onclick="closeModal('modal-notif')">Selesai</button></div>
+  </div>
+</div>
+
+<!-- ══ MODAL LOGO ══ -->
+<div class="modal-overlay" id="modal-logo">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head"><div class="modal-title">🖼️ Logo Aplikasi</div><button class="modal-close" onclick="closeModal('modal-logo')">✕</button></div>
+    <div class="modal-body">
+      <div class="logo-preview" id="logo-preview">📋</div>
+      <div class="form-group">
+        <label class="form-label">Unggah Logo Baru</label>
+        <input class="form-input" id="logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="pilihLogo(this)">
+        <div class="form-hint">Format PNG, JPG, WEBP atau SVG. Maks. 2 MB. Disarankan rasio persegi.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="resetLogo()">♻️ Kembalikan Default</button>
+      <button class="btn btn-primary" onclick="simpanLogo()">💾 Simpan Logo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════ DATA ══════════
+let users = [
+  { id:'u1', nama:'Super Admin',      username:'admin', jk:'L',     password:'admin123',  jabatan:'Administrator Sistem',          telepon:'6281234000000', hak:'admin'     },
+  { id:'u2', nama:'Budi Santoso',     username:'ketua', jk:'L',     password:'ketua123',  jabatan:'Ketua Umum Periode 2024-2025',  telepon:'6281234000001', hak:'ketua'     },
+  { id:'u3', nama:'Andi Firmansyah',  username:'program', jk:'L',   password:'prog123',   jabatan:'Ketua Program Pengembangan',    telepon:'6281234000002', hak:'kaprogram' },
+  { id:'u4', nama:'Dewi Rahayu',      username:'bendahara', jk:'P', password:'bend123',   jabatan:'Bendahara Umum Organisasi',      telepon:'6281234000003', hak:'bendahara' },
+];
+
+let data = [
+  { id:'PD-001', program:'Workshop Kepemimpinan 2025', deskripsi:'Kegiatan pelatihan kepemimpinan untuk seluruh anggota. Mencakup biaya narasumber, konsumsi, dan materi cetak.', jumlah:7500000, tanggal:'2025-03-15', pengaju:'Andi Firmansyah', status:'pending', catatan:'', riwayat:[
+    {aksi:'Pengajuan Dibuat',oleh:'Andi Firmansyah (Ketua Program)',waktu:'10 Jan 2025, 09.00',warna:'blue',icon:'📝',note:''},
+    {aksi:'Dikirim ke Ketua Umum',oleh:'Sistem',waktu:'10 Jan 2025, 09.01',warna:'orange',icon:'📤',note:''}
+  ]},
+  { id:'PD-002', program:'Seminar Nasional Teknologi', deskripsi:'Seminar bertema inovasi teknologi. Dana untuk venue, dekorasi, dan honor pembicara.', jumlah:15000000, tanggal:'2025-04-20', pengaju:'Andi Firmansyah', status:'revision', catatan:'Mohon lampirkan rincian biaya narasumber dan venue lebih detail.', riwayat:[
+    {aksi:'Pengajuan Dibuat',oleh:'Andi Firmansyah (Ketua Program)',waktu:'8 Jan 2025, 14.00',warna:'blue',icon:'📝',note:''},
+    {aksi:'Dikembalikan untuk Perbaikan',oleh:'Budi Santoso (Ketua Umum)',waktu:'9 Jan 2025, 11.30',warna:'red',icon:'↩️',note:'Mohon lampirkan rincian biaya narasumber dan venue lebih detail.'}
+  ]},
+  { id:'PD-003', program:'Bakti Sosial Ramadan', deskripsi:'Program santunan anak yatim dan pembagian sembako.', jumlah:5000000, tanggal:'2025-03-25', pengaju:'Andi Firmansyah', status:'approved', catatan:'Disetujui. Simpan seluruh nota pembelian dan serahkan LPJ 7 hari setelah kegiatan.', riwayat:[
+    {aksi:'Pengajuan Dibuat',oleh:'Andi Firmansyah (Ketua Program)',waktu:'5 Jan 2025, 08.00',warna:'blue',icon:'📝',note:''},
+    {aksi:'Disetujui oleh Ketua Umum',oleh:'Budi Santoso (Ketua Umum)',waktu:'6 Jan 2025, 10.00',warna:'green',icon:'✅',note:'Disetujui. Simpan seluruh nota pembelian.'},
+    {aksi:'Diteruskan ke Bendahara',oleh:'Sistem',waktu:'6 Jan 2025, 10.01',warna:'green',icon:'💰',note:''}
+  ]},
+];
+
+let currentUser = null;
+let currentItemId = null;
+
+// ══════════ CONST ══════════
+const HAK_LABEL  = { admin:'Admin', ketua:'Ketua Umum', kaprogram:'Ketua Program', bendahara:'Bendahara' };
+const HAK_COLOR  = { admin:'ua-purple', ketua:'ua-blue', kaprogram:'ua-orange', bendahara:'ua-green' };
+const HAK_PILL   = { admin:'rp-purple', ketua:'rp-blue', kaprogram:'rp-orange', bendahara:'rp-green' };
+const HAK_EMOJI  = { admin:'🛡️', ketua:'👤', kaprogram:'📝', bendahara:'💰' };
+const HAK_AVATAR_BG = { admin:'#7C3AED', ketua:'#2563EB', kaprogram:'#D97706', bendahara:'#059669' };
+
+// extra avatar classes
+document.head.insertAdjacentHTML('beforeend',`<style>
+.ua-purple{background:#7C3AED}
+.ua-blue{background:#2563EB}
+.ua-orange{background:#D97706}
+.ua-green{background:#059669}
+</style>`);
+
+const formatRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+const now = () => new Date().toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const uid = () => 'u' + Date.now();
+
+function statusBadge(s){
+  const m={pending:['pending','Menunggu Review'],approved:['approved','Disetujui → Bendahara'],revision:['revision','Perlu Perbaikan'],done:['done','Selesai'],bend_return:['revision','Dikembalikan Bendahara']};
+  const[cls,lbl]=m[s]||['pending',s];
+  return `<span class="badge ${cls}"><span class="badge-dot"></span>${lbl}</span>`;
+}
+
+// ══════════ AUTH TABS ══════════
+function switchTab(t){
+  document.querySelectorAll('.auth-tab').forEach((el,i)=>el.classList.toggle('active',(t==='login'?i===0:i===1)));
+  document.getElementById('tab-login').classList.toggle('active',t==='login');
+  document.getElementById('tab-forgot').classList.toggle('active',t==='forgot');
+  hideErr('login-err'); hideErr('forgot-err');
+  document.getElementById('forgot-success').style.display='none';
+}
+
+function togglePwd(inputId, btn){
+  const inp = document.getElementById(inputId);
+  const show = inp.type==='password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+
+function showErr(id, msg){ const el=document.getElementById(id); el.textContent=msg; el.style.display='block'; }
+function hideErr(id){ document.getElementById(id).style.display='none'; }
+
+// ══════════ LOGIN ══════════
+function doLogin(){
+  hideErr('login-err');
+  const uname = document.getElementById('l-username').value.trim();
+  const pwd   = document.getElementById('l-password').value;
+  if(!uname||!pwd){ showErr('login-err','Username dan password harus diisi.'); return; }
+  const user = users.find(u=>u.username===uname && u.password===pwd);
+  if(!user){ showErr('login-err','Username atau password salah. Silakan coba lagi.'); return; }
+  currentUser = user;
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app-shell').style.display='flex';
+  document.getElementById('l-username').value='';
+  document.getElementById('l-password').value='';
+  applyRoleUI();
+  updateTables(); updateStats(); renderWaInfo();
+}
+
+function doLogout(){
+  currentUser = null;
+  document.getElementById('app-shell').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+  switchTab('login');
+  showView('dashboard');
+}
+
+// ══════════ LUPA PASSWORD ══════════
+function doForgot(){
+  hideErr('forgot-err');
+  document.getElementById('forgot-success').style.display='none';
+  const uname = document.getElementById('fp-username').value.trim();
+  const telp  = document.getElementById('fp-telepon').value.trim();
+  if(!uname||!telp){ showErr('forgot-err','Harap isi semua field.'); return; }
+  const user = users.find(u=>u.username===uname && u.telepon===telp);
+  if(!user){ showErr('forgot-err','Username atau nomor telepon tidak cocok dengan data terdaftar.'); return; }
+  // generate reset password sederhana
+  const newPwd = uname + Math.floor(100+Math.random()*900);
+  user.password = newPwd;
+  const box = document.getElementById('forgot-success');
+  box.innerHTML = `✅ Verifikasi berhasil!<br><br>Password baru Anda:<br><strong style="font-size:18px;letter-spacing:2px">${newPwd}</strong><br><small style="font-weight:400;color:var(--text-secondary)">Segera ganti password setelah login.</small>`;
+  box.style.display='block';
+  document.getElementById('fp-username').value='';
+  document.getElementById('fp-telepon').value='';
+}
+
+// ══════════ ROLE UI ══════════
+function applyRoleUI(){
+  const r = currentUser.hak;
+  // header
+  document.getElementById('header-title').textContent = `Dashboard — ${HAK_LABEL[r]}`;
+  document.getElementById('header-desc').textContent = `Selamat datang, ${currentUser.jk==='P'?'Ibu':'Bapak'} ${currentUser.nama}!`;
+  // sidebar avatar
+  const av = document.getElementById('su-avatar');
+  av.textContent = currentUser.nama.charAt(0).toUpperCase();
+  av.style.background = HAK_AVATAR_BG[r];
+  document.getElementById('su-name').textContent = currentUser.nama;
+  document.getElementById('su-role').textContent = HAK_LABEL[r];
+  // show/hide nav
+  const isKaprogram = r==='kaprogram';
+  const canManageUsers = r==='admin' || r==='ketua';
+  document.getElementById('nav-buat').style.display    = isKaprogram ? '' : 'none';
+  document.getElementById('btn-buat2').style.display   = isKaprogram ? '' : 'none';
+  document.getElementById('dash-cta').style.display    = isKaprogram ? '' : 'none';
+  document.getElementById('nav-users').style.display   = canManageUsers ? '' : 'none';
+  document.getElementById('nav-kelola-label').style.display = canManageUsers ? '' : 'none';
+  document.getElementById('nav-pengaturan').style.display   = canManageUsers ? '' : 'none';
+  document.getElementById('nav-logo').style.display = canManageUsers ? '' : 'none';
+  document.getElementById('nav-bg').style.display = r==='admin' ? '' : 'none';
+  renderUserGrid();
+}
+
+// ══════════ VIEWS ══════════
+function showView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nav-'+v);
+  if(nb) nb.classList.add('active');
+  if(v==='users') renderUserGrid();
+  if(v==='pengaturan') renderWaInfo();
+  updateTables(); updateStats();
+}
+
+// ══════════ STATS / TABLES ══════════
+const isMine=d=>d.pengajuId?d.pengajuId===currentUser.id:d.pengaju===currentUser.nama;
+const visibleData=()=>(currentUser&&currentUser.hak==='kaprogram')?data.filter(isMine):data;
+const findPengaju=item=>users.find(u=>u.id===item.pengajuId)||users.find(u=>u.nama===item.pengaju)||users.find(u=>u.hak==='kaprogram');
+function kirimWAPengaju(item,pesan){
+  const u=findPengaju(item);
+  if(!u){ toast('Nomor WA pengaju tidak ditemukan.','warning'); return; }
+  window.open(`https://wa.me/${u.telepon}?text=${encodeURIComponent(pesan)}`,'_blank');
+}
+function updateStats(){
+  document.getElementById('stat-total').textContent = visibleData().length;
+  document.getElementById('stat-pending').textContent = visibleData().filter(d=>d.status==='pending'||d.status==='bend_return').length;
+  document.getElementById('stat-approved').textContent = visibleData().filter(d=>d.status==='approved'||d.status==='done').length;
+  document.getElementById('stat-revision').textContent = visibleData().filter(d=>d.status==='revision').length;
+  const pend=visibleData().filter(d=>d.status==='pending'||d.status==='bend_return').length;
+  const badge=document.getElementById('badge-pending');
+  badge.textContent=pend; badge.style.display=pend?'':'none';
+}
+
+function buildActions(item){
+  let b=`<button class="btn btn-ghost btn-sm" onclick="openDetail('${item.id}')">👁 Lihat</button> `;
+  if(currentUser){
+    if(currentUser.hak==='ketua'&&(item.status==='pending'||item.status==='bend_return'))
+      b+=`<button class="btn btn-primary btn-sm" onclick="openKeputusan('${item.id}')">⚖️ Putuskan</button>`;
+    if(currentUser.hak==='kaprogram'&&item.status==='revision')
+      b+=`<button class="btn btn-warning btn-sm" onclick="openRevisi('${item.id}')">✏️ Revisi</button>`;
+    if(currentUser.hak==='bendahara'&&item.status==='approved')
+      b+=`<button class="btn btn-success btn-sm" onclick="openBendahara('${item.id}')">💰 Proses</button>`;
+  }
+  if(currentUser&&(currentUser.hak==='admin'||currentUser.hak==='ketua')) b+=` <button class="btn btn-danger btn-sm" onclick="openHapus('${item.id}')">🗑 Hapus</button>`;
+  return b;
+}
+
+function updateTables(){
+  const dash=document.getElementById('table-dash');
+  const main=document.getElementById('table-main');
+  if(!visibleData().length){
+    const emp=`<tr><td colspan="7"><div class="empty"><div class="eicon">📭</div><p>Belum ada pengajuan.</p></div></td></tr>`;
+    dash.innerHTML=emp; main.innerHTML=emp; return;
+  }
+  dash.innerHTML=visibleData().slice(0,5).map(item=>`<tr>
+    <td style="font-weight:600;color:var(--accent);font-size:12.5px">${item.id}</td>
+    <td><div class="prog-name">${item.program}</div></td>
+    <td class="amount-cell">${formatRp(item.jumlah)}</td>
+    <td>${statusBadge(item.status)}</td>
+    <td style="font-size:12.5px;color:var(--text-muted)">${item.tanggal}</td>
+    <td>${buildActions(item)}</td></tr>`).join('');
+  main.innerHTML=visibleData().map(item=>`<tr>
+    <td style="font-weight:600;color:var(--accent);font-size:12.5px">${item.id}</td>
+    <td><div class="prog-name">${item.program}</div><div class="prog-desc">${item.pengaju}</div>${thumbs(item)}</td>
+    <td class="amount-cell">${formatRp(item.jumlah)}</td>
+    <td>${item.pengaju}</td>
+    <td>${statusBadge(item.status)}</td>
+    <td style="font-size:12.5px;color:var(--text-muted)">${item.tanggal}</td>
+    <td>${buildActions(item)}</td></tr>`).join('');
+}
+
+function filterTable(q){
+  document.querySelectorAll('#table-main tr').forEach(r=>{
+    r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';
+  });
+}
+
+// ══════════ MANAJEMEN USER ══════════
+function renderUserGrid(){
+  if(!currentUser) return;
+  const canManage = currentUser.hak==='admin'||currentUser.hak==='ketua';
+  const grid=document.getElementById('user-grid'); if(!grid) return;
+  if(!users.length){ grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="eicon">👥</div><p>Belum ada pengguna.</p></div>`; return; }
+  grid.innerHTML=users.map(u=>`
+    <div class="user-mgr-card role-${u.hak}">
+      <div class="umc-head">
+        <div class="umc-avatar" style="background:${HAK_AVATAR_BG[u.hak]}">${u.nama.charAt(0).toUpperCase()}</div>
+        <div>
+          <div class="umc-name">${u.nama}</div>
+          <div class="umc-jabatan">${u.jabatan}</div>
+          <span class="role-pill ${HAK_PILL[u.hak]}" style="margin-top:4px;display:inline-block">${HAK_LABEL[u.hak]}</span>
+        </div>
+      </div>
+      <div class="umc-body">
+        <div class="umc-row"><span class="ic">👤</span><span style="font-weight:600">@${u.username}</span></div>
+        <div class="umc-row"><span class="ic">📱</span><span>${u.telepon}</span></div>
+        <div class="umc-row"><span class="ic">${u.jk==='P'?'👩':'👨'}</span><span>${u.jk==='P'?'Perempuan':'Laki-laki'}</span></div>
+      </div>
+      ${canManage ? `<div class="umc-actions">
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="openEditUser('${u.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="hapusUser('${u.id}')">🗑 Hapus</button>
+      </div>` : ''}
+    </div>`).join('');
+}
+
+function openModalUser(){
+  if(!currentUser||(currentUser.hak!=='admin'&&currentUser.hak!=='ketua')){ toast('Hanya Admin atau Ketua Umum yang dapat menambah pengguna.','error'); return; }
+  document.getElementById('modal-user-title').textContent='➕ Tambah Pengguna';
+  document.getElementById('u-edit-id').value='';
+  ['u-nama','u-username','u-jabatan','u-telepon','u-password'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('u-hak').value=''; document.getElementById('u-jk').value='';
+  document.getElementById('pwd-label').innerHTML='Password <span>*</span>';
+  document.getElementById('pwd-hint').textContent='Minimal 6 karakter.';
+  openModal('modal-user');
+}
+
+function openEditUser(id){
+  if(!currentUser||(currentUser.hak!=='admin'&&currentUser.hak!=='ketua')){ toast('Akses ditolak.','error'); return; }
+  const u=users.find(x=>x.id===id); if(!u) return;
+  document.getElementById('modal-user-title').textContent='✏️ Edit Pengguna';
+  document.getElementById('u-edit-id').value=u.id;
+  document.getElementById('u-nama').value=u.nama;
+  document.getElementById('u-username').value=u.username;
+  document.getElementById('u-jabatan').value=u.jabatan;
+  document.getElementById('u-telepon').value=u.telepon;
+  document.getElementById('u-hak').value=u.hak; document.getElementById('u-jk').value=u.jk||'';
+  document.getElementById('u-password').value='';
+  document.getElementById('pwd-label').innerHTML='Password Baru <span style="color:var(--text-muted);font-weight:400">(opsional)</span>';
+  document.getElementById('pwd-hint').textContent='Kosongkan jika tidak ingin mengubah password.';
+  openModal('modal-user');
+}
+
+function simpanUser(){
+  const nama    = document.getElementById('u-nama').value.trim();
+  const username= document.getElementById('u-username').value.trim();
+  const jabatan = document.getElementById('u-jabatan').value.trim();
+  const telepon = document.getElementById('u-telepon').value.trim();
+  const hak     = document.getElementById('u-hak').value;
+  const jk      = document.getElementById('u-jk').value;
+  const pwd     = document.getElementById('u-password').value;
+  const editId  = document.getElementById('u-edit-id').value;
+
+  if(!nama||!username||!jabatan||!telepon||!hak||!jk){ toast('Harap lengkapi semua field yang wajib diisi.','error'); return; }
+  if(!editId && !pwd){ toast('Password wajib diisi untuk pengguna baru.','error'); return; }
+  if(pwd && pwd.length<6){ toast('Password minimal 6 karakter.','error'); return; }
+
+  // cek duplikat username
+  const dupUser = users.find(u=>u.username===username && u.id!==editId);
+  if(dupUser){ toast(`Username "${username}" sudah digunakan oleh ${dupUser.nama}.`,'error'); return; }
+
+  if(editId){
+    const idx=users.findIndex(x=>x.id===editId);
+    users[idx]={...users[idx],nama,username,jabatan,telepon,hak,jk};
+    if(pwd) users[idx].password=pwd;
+    if(currentUser&&currentUser.id===editId){ currentUser=users[idx]; applyRoleUI(); }
+    toast(`Data ${nama} berhasil diperbarui.`,'success');
+  } else {
+    users.push({id:uid(),nama,username,jk,jabatan,telepon,hak,password:pwd});
+    toast(`Pengguna ${nama} berhasil ditambahkan!`,'success');
+  }
+  closeModal('modal-user');
+  renderUserGrid(); renderWaInfo();
+}
+
+function hapusUser(id){
+  if(currentUser&&currentUser.id===id){ toast('Tidak dapat menghapus akun yang sedang aktif.','error'); return; }
+  const u=users.find(x=>x.id===id);
+  if(!confirm(`Hapus pengguna "${u.nama}" (@${u.username})?`)) return;
+  users=users.filter(x=>x.id!==id);
+  renderUserGrid(); renderWaInfo();
+  toast(`Pengguna ${u.nama} telah dihapus.`,'warning');
+}
+
+// ══════════ WA INFO ══════════
+function renderWaInfo(){
+  const el=document.getElementById('wa-info-list'); if(!el) return;
+  const aktif=users.filter(u=>u.hak!=='admin');
+  if(!aktif.length){ el.innerHTML='<p style="color:var(--text-muted);font-size:13px">Belum ada pengguna aktif terdaftar.</p>'; return; }
+  el.innerHTML=aktif.map(u=>`
+    <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface-alt);border-radius:var(--radius-sm);margin-bottom:10px;border:1px solid var(--border)">
+      <div style="width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;background:${HAK_AVATAR_BG[u.hak]}">${u.nama.charAt(0).toUpperCase()}</div>
+      <div style="flex:1">
+        <div style="font-size:13.5px;font-weight:700">${u.nama}</div>
+        <div style="font-size:11.5px;color:var(--text-muted)">${HAK_LABEL[u.hak]} · @${u.username}</div>
+      </div>
+      <div style="font-size:13px;font-weight:600;color:var(--success)">📱 ${u.telepon}</div>
+    </div>`).join('');
+}
+
+// ══════════ WHATSAPP ══════════
+function getWA(hak){ const u=users.find(x=>x.hak===hak); return u?u.telepon:null; }
+function kirimWA(hak,pesan){
+  const nomor=getWA(hak);
+  if(!nomor){ toast(`Nomor WA ${HAK_LABEL[hak]} belum terdaftar.`,'warning'); return; }
+  window.open(`https://wa.me/${nomor}?text=${encodeURIComponent(pesan)}`,'_blank');
+}
+
+// ══════════ MODAL HELPERS ══════════
+const openModal  = id => document.getElementById(id).classList.add('open');
+const closeModal = id => document.getElementById(id).classList.remove('open');
+
+// ══════════ BUAT PENGAJUAN ══════════
+function openModalBuat(){
+  if(!currentUser||currentUser.hak!=='kaprogram'){ toast('Hanya Ketua Program yang dapat membuat pengajuan.','error'); return; }
+  ['f-program','f-jumlah','f-tanggal','f-deskripsi'].forEach(id=>document.getElementById(id).value='');
+  fotoBuat=[null,null]; renderFoto('buat');
+  openModal('modal-buat');
+}
+
+function submitPengajuan(){
+  const p=document.getElementById('f-program').value.trim();
+  const j=document.getElementById('f-jumlah').value;
+  const t=document.getElementById('f-tanggal').value;
+  const d=document.getElementById('f-deskripsi').value.trim();
+  if(!p||!j||!t||!d){ toast('Harap lengkapi semua field.','error'); return; }
+  const id='PD-'+String(data.length+1).padStart(3,'0');
+  const pj=currentUser.nama;
+  data.unshift({id,program:p,deskripsi:d,foto:fotoBuat.filter(Boolean),jumlah:Number(j),tanggal:t,pengaju:pj,pengajuId:currentUser.id,status:'pending',catatan:'',riwayat:[
+    {aksi:'Pengajuan Dibuat',oleh:`${pj} (Ketua Program)`,waktu:now(),warna:'blue',icon:'📝',note:''},
+    {aksi:'Dikirim ke Ketua Umum',oleh:'Sistem',waktu:now(),warna:'orange',icon:'📤',note:''}
+  ]});
+  closeModal('modal-buat');
+  updateTables(); updateStats();
+  toast('Pengajuan berhasil dikirim ke Ketua Umum!','success');
+  setTimeout(()=>kirimWA('ketua',
+`📋 *PENGAJUAN DANA BARU*\n━━━━━━━━━━━━━━━━━━━━\n🆔 ID Pengajuan : ${id}\n📌 Program      : ${p}\n👤 Pengaju      : ${pj}\n💰 Jumlah Dana  : ${formatRp(Number(j))}\n📅 Tanggal      : ${t}\n\n📝 *Deskripsi:*\n${d}\n\n━━━━━━━━━━━━━━━━━━━━\nMohon segera ditinjau dan diberikan keputusan.\n_Pesan otomatis dari Ajuandana YMTAM_`),500);
+}
+
+// ══════════ DETAIL ══════════
+function openDetail(id){
+  const item=data.find(d=>d.id===id); if(!item) return;
+  if(currentUser&&currentUser.hak==='kaprogram'&&!isMine(item)){ toast('Anda hanya dapat melihat pengajuan milik Anda sendiri.','error'); return; }
+  document.getElementById('detail-title').textContent=`Detail Pengajuan — ${item.id}`;
+  let cHtml='';
+  if(item.catatan){
+    const c=item.status==='approved'?'var(--success)':'var(--warning)';
+    const bg=item.status==='revision'?'var(--warning-light)':'var(--success-light)';
+    const br=item.status==='revision'?'#FDE68A':'#A7F3D0';
+    cHtml=`<div style="background:${bg};border:1px solid ${br};border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px"><div style="font-size:11.5px;font-weight:700;color:${c};margin-bottom:4px">📌 Catatan ${item.status==='bend_return'?'Bendahara':'Ketua Umum'}</div><div style="font-size:13px;color:var(--text-secondary);font-style:italic">"${item.catatan}"</div></div>`;
+  }
+  document.getElementById('detail-body').innerHTML=`
+    <div class="detail-panel">
+      <div class="detail-row"><span class="detail-key">ID</span><span class="detail-val">${item.id}</span></div>
+      <div class="detail-row"><span class="detail-key">Program</span><span class="detail-val">${item.program}</span></div>
+      <div class="detail-row"><span class="detail-key">Pengaju</span><span class="detail-val">${item.pengaju}</span></div>
+      <div class="detail-row"><span class="detail-key">Jumlah Dana</span><span class="detail-val amount">${formatRp(item.jumlah)}</span></div>
+      <div class="detail-row"><span class="detail-key">Tanggal</span><span class="detail-val">${item.tanggal}</span></div>
+      ${item.sumberDana?`<div class="detail-row"><span class="detail-key">Sumber Dana</span><span class="detail-val">${item.sumberDana}</span></div>`:''}
+      <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">${statusBadge(item.status)}</span></div>
+    </div>
+    <div class="form-group"><div class="form-label">Deskripsi & Rincian</div><div style="font-size:13.5px;color:var(--text-secondary);line-height:1.7">${item.deskripsi}</div></div>
+    ${(item.foto&&item.foto.length)?`<div class="form-group"><div class="form-label">📷 Foto Lampiran</div><div style="display:flex;gap:10px;flex-wrap:wrap">${item.foto.map(f=>`<img src="${f}" onclick="lihatFoto(this.src)" style="width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:zoom-in">`).join('')}</div></div>`:''}
+    ${cHtml}
+    <div class="timeline"><div class="timeline-title">🕒 Riwayat Proses</div>
+    ${item.riwayat.map(r=>`<div class="timeline-item"><div class="tl-dot ${r.warna}">${r.icon}</div><div class="tl-content"><div class="tl-action">${r.aksi}</div><div class="tl-meta">${r.oleh} · ${r.waktu}</div>${r.note?`<div class="tl-note">"${r.note}"</div>`:''}</div></div>`).join('')}</div>`;
+  let extra='';
+  if(currentUser){
+    if(currentUser.hak==='ketua'&&(item.status==='pending'||item.status==='bend_return')) extra=`<button class="btn btn-primary btn-sm" onclick="closeModal('modal-detail');openKeputusan('${item.id}')">⚖️ Buat Keputusan</button>`;
+    if(currentUser.hak==='kaprogram'&&item.status==='revision') extra=`<button class="btn btn-warning btn-sm" onclick="closeModal('modal-detail');openRevisi('${item.id}')">✏️ Revisi</button>`;
+    if(currentUser.hak==='bendahara'&&item.status==='approved') extra=`<button class="btn btn-success btn-sm" onclick="closeModal('modal-detail');openBendahara('${item.id}')">💰 Proses</button>`;
+  }
+  if(currentUser&&(currentUser.hak==='admin'||currentUser.hak==='ketua')) extra+=`<button class="btn btn-danger btn-sm" onclick="closeModal('modal-detail');openHapus('${item.id}')">🗑 Hapus Pengajuan</button>`;
+  document.getElementById('detail-foot').innerHTML=`<button class="btn btn-ghost" onclick="closeModal('modal-detail')">Tutup</button>${extra}`;
+  openModal('modal-detail');
+}
+
+// ══════════ KEPUTUSAN ══════════
+function openKeputusan(id){
+  if(!currentUser||currentUser.hak!=='ketua'){ toast('Hanya Ketua Umum yang dapat memutuskan.','error'); return; }
+  currentItemId=id;
+  const item=data.find(d=>d.id===id);
+  document.getElementById('keputusan-info').innerHTML=`<div class="detail-panel"><div class="detail-row"><span class="detail-key">Program</span><span class="detail-val">${item.program}</span></div><div class="detail-row"><span class="detail-key">Pengaju</span><span class="detail-val">${item.pengaju}</span></div><div class="detail-row"><span class="detail-key">Jumlah</span><span class="detail-val amount">${formatRp(item.jumlah)}</span></div></div>`;
+  if(item.foto&&item.foto.length) document.getElementById('keputusan-info').insertAdjacentHTML('beforeend',fotoBlock(item));
+  if(item.status==='bend_return') document.getElementById('keputusan-info').insertAdjacentHTML('beforeend',`<div style="background:var(--warning-light);border:1px solid #FDE68A;border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:11.5px;font-weight:700;color:var(--warning);margin-bottom:4px">↩️ Dikembalikan oleh Bendahara</div><div style="font-size:13px;color:var(--text-secondary);font-style:italic">"${item.catatan}"</div></div>`);
+  document.getElementById('f-catatan').value='';
+  openModal('modal-keputusan');
+}
+
+function keputusan(tipe){
+  const catatan=document.getElementById('f-catatan').value.trim();
+  if(!catatan){ toast('Harap isi catatan sebelum memutuskan.','error'); return; }
+  const item=data.find(d=>d.id===currentItemId);
+  item.catatan=catatan;
+  if(tipe==='approved'){
+    item.status='approved';
+    item.riwayat.push({aksi:'Disetujui oleh Ketua Umum',oleh:`${currentUser.nama} (Ketua Umum)`,waktu:now(),warna:'green',icon:'✅',note:catatan});
+    item.riwayat.push({aksi:'Diteruskan ke Bendahara',oleh:'Sistem',waktu:now(),warna:'green',icon:'💰',note:''});
+    toast(`${item.id} disetujui dan diteruskan ke Bendahara!`,'success');
+    setTimeout(()=>kirimWA('bendahara',`✅ *PENGAJUAN DANA DISETUJUI*\n━━━━━━━━━━━━━━━━━━━━\n🆔 ID : ${item.id}\n📌 Program : ${item.program}\n👤 Pengaju : ${item.pengaju}\n💰 Jumlah : ${formatRp(item.jumlah)}\n📅 Tanggal : ${item.tanggal}\n\n📌 *Catatan Ketua Umum:*\n"${catatan}"\n\n━━━━━━━━━━━━━━━━━━━━\nMohon segera diproses pembayarannya.\n_Pesan otomatis dari Ajuandana YMTAM_`),500);
+  } else {
+    item.status='revision';
+    item.riwayat.push({aksi:'Dikembalikan untuk Perbaikan',oleh:`${currentUser.nama} (Ketua Umum)`,waktu:now(),warna:'red',icon:'↩️',note:catatan});
+    toast(`${item.id} dikembalikan ke Ketua Program.`,'warning');
+    setTimeout(()=>kirimWAPengaju(item,`↩️ *PENGAJUAN PERLU PERBAIKAN*\n━━━━━━━━━━━━━━━━━━━━\n🆔 ID : ${item.id}\n📌 Program : ${item.program}\n💰 Jumlah : ${formatRp(item.jumlah)}\n\n📌 *Catatan Ketua Umum:*\n"${catatan}"\n\n━━━━━━━━━━━━━━━━━━━━\nMohon lakukan perbaikan dan ajukan kembali.\n_Pesan otomatis dari Ajuandana YMTAM_`),500);
+  }
+  closeModal('modal-keputusan');
+  updateTables(); updateStats();
+}
+
+// ══════════ REVISI ══════════
+function openRevisi(id){
+  if(!currentUser||currentUser.hak!=='kaprogram'){ toast('Hanya Ketua Program yang dapat merevisi.','error'); return; }
+  currentItemId=id;
+  const item=data.find(d=>d.id===id);
+  document.getElementById('revisi-catatan').innerHTML=`<div style="background:var(--warning-light);border:1px solid #FDE68A;border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:11.5px;font-weight:700;color:var(--warning);margin-bottom:4px">📌 Catatan dari Ketua Umum</div><div style="font-size:13px;color:var(--text-secondary);font-style:italic">"${item.catatan}"</div></div>`;
+  document.getElementById('rev-program').value=item.program;
+  document.getElementById('rev-jumlah').value=item.jumlah;
+  document.getElementById('rev-tanggal').value=item.tanggal;
+  document.getElementById('rev-deskripsi').value=item.deskripsi;
+  fotoRev=[(item.foto||[])[0]||null,(item.foto||[])[1]||null]; renderFoto('rev');
+  openModal('modal-revisi');
+}
+
+function submitRevisi(){
+  const p=document.getElementById('rev-program').value.trim();
+  const j=document.getElementById('rev-jumlah').value;
+  const t=document.getElementById('rev-tanggal').value;
+  const d=document.getElementById('rev-deskripsi').value.trim();
+  if(!p||!j||!t||!d){ toast('Harap lengkapi semua field.','error'); return; }
+  const item=data.find(x=>x.id===currentItemId);
+  item.program=p; item.jumlah=Number(j); item.tanggal=t; item.deskripsi=d; item.foto=fotoRev.filter(Boolean);
+  item.status='pending'; item.catatan='';
+  item.riwayat.push({aksi:'Direvisi & Diajukan Ulang',oleh:`${currentUser.nama} (Ketua Program)`,waktu:now(),warna:'blue',icon:'🔄',note:''});
+  closeModal('modal-revisi');
+  updateTables(); updateStats();
+  toast(`${item.id} telah direvisi dan dikirim ulang!`,'success');
+  setTimeout(()=>kirimWA('ketua',`🔄 *PENGAJUAN TELAH DIREVISI*\n━━━━━━━━━━━━━━━━━━━━\n🆔 ID : ${item.id}\n📌 Program : ${p}\n👤 Pengaju : ${item.pengaju}\n💰 Jumlah : ${formatRp(Number(j))}\n📅 Tanggal : ${t}\n\n📝 *Deskripsi (diperbarui):*\n${d}\n\n━━━━━━━━━━━━━━━━━━━━\nPengajuan telah diperbaiki dan siap ditinjau.\n_Pesan otomatis dari Ajuandana YMTAM_`),500);
+}
+
+// ══════════ BENDAHARA ══════════
+function openBendahara(id){
+  if(!currentUser||currentUser.hak!=='bendahara'){ toast('Hanya Bendahara yang dapat memproses.','error'); return; }
+  currentItemId=id;
+  const item=data.find(d=>d.id===id);
+  document.getElementById('bend-body').innerHTML=`
+    <div class="detail-panel">
+      <div class="detail-row"><span class="detail-key">ID Pengajuan</span><span class="detail-val">${item.id}</span></div>
+      <div class="detail-row"><span class="detail-key">Program</span><span class="detail-val">${item.program}</span></div>
+      <div class="detail-row"><span class="detail-key">Pengaju</span><span class="detail-val">${item.pengaju}</span></div>
+      <div class="detail-row"><span class="detail-key">Jumlah Dana</span><span class="detail-val amount">${formatRp(item.jumlah)}</span></div>
+      <div class="detail-row"><span class="detail-key">Tanggal</span><span class="detail-val">${item.tanggal}</span></div>
+    </div>
+    <div style="background:var(--success-light);border:1px solid #A7F3D0;border-radius:var(--radius-sm);padding:12px 14px;margin-top:4px">
+      <div style="font-size:11.5px;font-weight:700;color:var(--success);margin-bottom:4px">📌 Catatan dari Ketua Umum</div>
+      <div style="font-size:13px;color:var(--text-secondary);font-style:italic">"${item.catatan}"</div>
+    </div>`;
+  if(item.foto&&item.foto.length) document.getElementById('bend-body').insertAdjacentHTML('beforeend',fotoBlock(item));
+  document.getElementById('bend-body').insertAdjacentHTML('beforeend',`<div class="form-group" style="margin-top:14px"><label class="form-label">Sumber Dana <span>*</span></label><input class="form-input" id="f-sumber" type="text" list="dl-sumber" placeholder="Pilih atau ketik sumber dana..."><datalist id="dl-sumber"><option value="Kas Yayasan"><option value="Rekening Bank Yayasan"><option value="Donasi / Infaq"><option value="Zakat"><option value="Wakaf"><option value="Hibah / Bantuan Pemerintah"><option value="Dana Program"></datalist><div class="form-hint">Wajib diisi saat menandai pembayaran selesai. Informasi ini dikirim ke Ketua Umum dan Ketua Program.</div></div><div class="form-group"><label class="form-label">Catatan Bendahara <span style="color:var(--text-muted);font-weight:400">(wajib diisi jika mengembalikan ke Ketua Umum)</span></label><textarea class="form-textarea" id="f-cat-bend" placeholder="cth. Saldo kas belum mencukupi / rincian biaya tidak sesuai..."></textarea></div>`);
+  openModal('modal-bendahara');
+}
+
+function kembalikanBendahara(){
+  const c=document.getElementById('f-cat-bend').value.trim();
+  if(!c){ toast('Harap isi catatan alasan pengembalian.','error'); return; }
+  const item=data.find(d=>d.id===currentItemId);
+  item.status='bend_return'; item.catatan=c;
+  item.riwayat.push({aksi:'Dikembalikan oleh Bendahara ke Ketua Umum',oleh:`${currentUser.nama} (Bendahara)`,waktu:now(),warna:'red',icon:'↩️',note:c});
+  closeModal('modal-bendahara'); updateTables(); updateStats();
+  toast(`${item.id} dikembalikan ke Ketua Umum.`,'warning');
+  setTimeout(()=>kirimWA('ketua',`↩️ *PENGAJUAN DIKEMBALIKAN BENDAHARA*\n━━━━━━━━━━━━━━━━━━━━\n🆔 ID : ${item.id}\n📌 Program : ${item.program}\n👤 Pengaju : ${item.pengaju}\n💰 Jumlah : ${formatRp(item.jumlah)}\n\n📌 *Catatan Bendahara:*\n"${c}"\n\n━━━━━━━━━━━━━━━━━━━━\nMohon ditinjau kembali.\n_Pesan otomatis dari Ajuandana YMTAM_`),500);
+}
+
+function selesaikanPembayaran(){
+  const sumber=(document.getElementById('f-sumber').value||'').trim();
+  if(!sumber){ toast('Harap isi sumber dana terlebih dahulu.','error'); return; }
+  const item=data.find(d=>d.id===currentItemId);
+  item.sumberDana=sumber; item.status='done';
+  item.riwayat.push({aksi:'Telah Dibayarkan oleh Bendahara',oleh:`${currentUser.nama} (Bendahara)`,waktu:now(),warna:'green',icon:'✅',note:`Sumber dana: ${sumber}`});
+  closeModal('modal-bendahara'); updateTables(); updateStats();
+  toast(`Pembayaran ${item.id} selesai diproses!`,'success');
+  const pesan=`✅ *DANA TELAH DIBAYARKAN*\n━━━━━━━━━━━━━━━━━━━━\n🆔 ID : ${item.id}\n📌 Program : ${item.program}\n👤 Pengaju : ${item.pengaju}\n💰 Jumlah : ${formatRp(item.jumlah)}\n📅 Tanggal : ${item.tanggal}\n💳 Sumber Dana : ${sumber}\n🧾 Dibayarkan oleh : ${currentUser.nama} (Bendahara)\n\n━━━━━━━━━━━━━━━━━━━━\nHarap simpan bukti pengeluaran dan siapkan laporan pertanggungjawaban.\n_Pesan otomatis dari Ajuandana YMTAM_`;
+  const pengaju=findPengaju(item);
+  const ketua=users.find(u=>u.hak==='ketua');
+  window._notif=[pengaju&&{u:pengaju,label:'Ketua Program (Pengaju)'},ketua&&{u:ketua,label:'Ketua Umum'}].filter(Boolean).map(x=>({...x,pesan}));
+  document.getElementById('notif-list').innerHTML=window._notif.map((x,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px"><div style="flex:1"><div style="font-size:13.5px;font-weight:700">${x.u.nama}</div><div style="font-size:11.5px;color:var(--text-muted)">${x.label} · ${x.u.telepon}</div></div><button class="btn btn-success btn-sm" id="notif-btn-${i}" onclick="kirimNotif(${i})">📲 Kirim WA</button></div>`).join('');
+  openModal('modal-notif');
+}
+function kirimNotif(i){
+  const x=window._notif[i];
+  window.open(`https://wa.me/${x.u.telepon}?text=${encodeURIComponent(x.pesan)}`,'_blank');
+  const b=document.getElementById('notif-btn-'+i); b.textContent='✅ Terkirim'; b.disabled=true;
+}
+
+// ══════════ TOAST ══════════
+function toast(msg,type='default'){
+  const wrap=document.getElementById('toast-wrap');
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`${type==='success'?'✅':type==='error'?'❌':type==='warning'?'⚠️':'ℹ️'} ${msg}`;
+  wrap.appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// ══════════ HAPUS PENGAJUAN (ADMIN) ══════════
+function openHapus(id){
+  if(!currentUser||(currentUser.hak!=='admin'&&currentUser.hak!=='ketua')){ toast('Hanya Admin atau Ketua Umum yang dapat menghapus pengajuan.','error'); return; }
+  const item=data.find(d=>d.id===id); if(!item) return;
+  currentItemId=id;
+  document.getElementById('hapus-info').innerHTML=`<div class="detail-panel"><div class="detail-row"><span class="detail-key">ID</span><span class="detail-val">${item.id}</span></div><div class="detail-row"><span class="detail-key">Program</span><span class="detail-val">${item.program}</span></div><div class="detail-row"><span class="detail-key">Pengaju</span><span class="detail-val">${item.pengaju}</span></div><div class="detail-row"><span class="detail-key">Jumlah</span><span class="detail-val amount">${formatRp(item.jumlah)}</span></div><div class="detail-row"><span class="detail-key">Status</span><span class="detail-val">${statusBadge(item.status)}</span></div></div>`;
+  openModal('modal-hapus');
+}
+function konfirmasiHapus(){
+  if(!currentUser||(currentUser.hak!=='admin'&&currentUser.hak!=='ketua')){ toast('Akses ditolak.','error'); return; }
+  const item=data.find(d=>d.id===currentItemId); if(!item) return;
+  data=data.filter(d=>d.id!==currentItemId);
+  closeModal('modal-hapus'); updateTables(); updateStats();
+  toast(`Pengajuan ${item.id} telah dihapus.`,'warning');
+}
+
+// ══════════ LATAR BELAKANG (ADMIN) ══════════
+let appBg=null, pendingBg=null;
+try{ appBg=localStorage.getItem('ymtam_bg')||null; }catch(e){}
+function bgCss(v){ return v?`linear-gradient(rgba(15,24,36,.45),rgba(15,24,36,.45)), url("${v}") center/cover no-repeat`:''; }
+function renderBg(){ document.getElementById('auth-screen').style.background=appBg?bgCss(appBg):''; }
+function previewBg(){
+  const el=document.getElementById('bg-preview');
+  el.style.background=pendingBg?bgCss(pendingBg):'';
+  el.textContent=pendingBg?'':'Tampilan bawaan (gradasi biru)';
+}
+function openModalBg(){
+  if(!currentUser||currentUser.hak!=='admin'){ toast('Hanya Admin yang dapat mengubah latar belakang.','error'); return; }
+  pendingBg=appBg; document.getElementById('bg-file').value=''; previewBg(); openModal('modal-bg');
+}
+function pilihBg(inp){
+  const f=inp.files[0]; if(!f) return;
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)){ toast('Format harus JPG, PNG, atau WEBP.','error'); inp.value=''; return; }
+  if(f.size>5*1024*1024){ toast('Ukuran foto maksimal 5 MB.','error'); inp.value=''; return; }
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const sc=Math.min(1,1600/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');
+      c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      pendingBg=c.toDataURL('image/jpeg',0.8); previewBg();
+    };
+    img.onerror=()=>toast('Gambar tidak dapat dibaca.','error');
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function simpanBg(){
+  if(!currentUser||currentUser.hak!=='admin'){ toast('Akses ditolak.','error'); return; }
+  appBg=pendingBg;
+  try{ appBg?localStorage.setItem('ymtam_bg',appBg):localStorage.removeItem('ymtam_bg'); }catch(e){ toast('Penyimpanan browser penuh, latar belakang hanya aktif sementara.','warning'); }
+  renderBg(); closeModal('modal-bg'); toast('Latar belakang berhasil diperbarui!','success');
+}
+function resetBg(){ pendingBg=null; document.getElementById('bg-file').value=''; previewBg(); }
+renderBg();
+
+// ══════════ TAMPILAN FOTO ══════════
+const fotoImg=(f,sz,r)=>`<img src="${f}" alt="Foto lampiran" onclick="lihatFoto(this.src)" style="width:${sz}px;height:${sz}px;object-fit:cover;border-radius:${r}px;border:1px solid var(--border);cursor:zoom-in">`;
+function thumbs(item){
+  if(!item.foto||!item.foto.length) return '';
+  return `<div style="display:flex;align-items:center;gap:4px;margin-top:6px">${item.foto.map(f=>fotoImg(f,38,6)).join('')}<span style="font-size:11px;color:var(--text-muted);margin-left:4px">📷 ${item.foto.length} foto</span></div>`;
+}
+function fotoBlock(item){
+  return `<div class="form-group" style="margin-top:12px"><div class="form-label">📷 Foto Lampiran dari Ketua Program</div><div style="display:flex;gap:10px;flex-wrap:wrap">${item.foto.map(f=>fotoImg(f,110,8)).join('')}</div><div class="form-hint">Klik foto untuk memperbesar.</div></div>`;
+}
+
+// ══════════ FOTO ══════════
+let fotoBuat=[null,null], fotoRev=[null,null];
+const fotoArr=m=>m==='rev'?fotoRev:fotoBuat;
+function renderFoto(m){
+  for(let i=0;i<2;i++){
+    const a=fotoArr(m)[i];
+    document.getElementById(`${m}-foto-prev-${i}`).innerHTML=a?`<img src="${a}" alt="Foto ${i+1}">`:`<span style="font-size:24px">📷</span><span style="font-size:11.5px;color:var(--text-muted)">Foto ${i+1}</span>`;
+    document.getElementById(`${m}-foto-rm-${i}`).style.display=a?'':'none';
+  }
+}
+function pilihFoto(inp,m,i){
+  const f=inp.files[0]; if(!f) return;
+  if(!f.type.startsWith('image/')){ toast('File harus berupa gambar.','error'); inp.value=''; return; }
+  if(f.size>5*1024*1024){ toast('Ukuran foto maksimal 5 MB.','error'); inp.value=''; return; }
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const sc=Math.min(1,1000/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');
+      c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      fotoArr(m)[i]=c.toDataURL('image/jpeg',0.8); renderFoto(m);
+    };
+    img.onerror=()=>toast('Gambar tidak dapat dibaca.','error');
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function hapusFoto(m,i){ fotoArr(m)[i]=null; document.getElementById(`${m}-foto-file-${i}`).value=''; renderFoto(m); }
+function lihatFoto(src){ document.getElementById('foto-big').src=src; openModal('modal-foto'); }
+renderFoto('buat'); renderFoto('rev');
+
+// ══════════ LOGO ══════════
+let appLogo=null, pendingLogo=null;
+try{ appLogo=localStorage.getItem('ymtam_logo')||null; }catch(e){}
+function logoHtml(cls){ return appLogo?`<img src="${appLogo}" alt="Logo" ${cls?`class="${cls}"`:''}>`:'📋'; }
+function renderLogo(){
+  document.getElementById('auth-logo').innerHTML=logoHtml('logo-img');
+  document.getElementById('brand-logo').innerHTML=logoHtml('');
+}
+function openModalLogo(){
+  if(!currentUser||(currentUser.hak!=='admin'&&currentUser.hak!=='ketua')){ toast('Hanya Admin atau Ketua Umum yang dapat mengubah logo.','error'); return; }
+  pendingLogo=appLogo;
+  document.getElementById('logo-file').value='';
+  previewLogo(); openModal('modal-logo');
+}
+function previewLogo(){
+  document.getElementById('logo-preview').innerHTML=pendingLogo?`<img src="${pendingLogo}" alt="Pratinjau">`:'📋';
+}
+function pilihLogo(inp){
+  const f=inp.files[0]; if(!f) return;
+  if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)){ toast('Format file tidak didukung.','error'); inp.value=''; return; }
+  if(f.size>2*1024*1024){ toast('Ukuran file maksimal 2 MB.','error'); inp.value=''; return; }
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const m=256, sc=Math.min(1,m/Math.max(img.width,img.height)||1);
+      const c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(img.width*sc)); c.height=Math.max(1,Math.round(img.height*sc));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      pendingLogo=c.toDataURL('image/png'); previewLogo();
+    };
+    img.onerror=()=>toast('Gambar tidak dapat dibaca.','error');
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function simpanLogo(){
+  appLogo=pendingLogo;
+  try{ appLogo?localStorage.setItem('ymtam_logo',appLogo):localStorage.removeItem('ymtam_logo'); }catch(e){}
+  renderLogo(); closeModal('modal-logo'); toast('Logo berhasil diperbarui!','success');
+}
+function resetLogo(){ pendingLogo=null; document.getElementById('logo-file').value=''; previewLogo(); }
+renderLogo();
+
+// ══════════ PWA + PENYIMPANAN LOKAL ══════════
+// Menyimpan data pada perangkat/browser ini agar tetap ada setelah aplikasi ditutup.
+const PWA_STATE_KEY = 'ymtam_pwa_state_v1';
+function savePwaState(){
+  try {
+    localStorage.setItem(PWA_STATE_KEY, JSON.stringify({users, data}));
+  } catch(err) {
+    console.warn('Data belum dapat disimpan. Penyimpanan browser mungkin penuh.', err);
+  }
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(PWA_STATE_KEY) || 'null');
+  if(saved && Array.isArray(saved.users) && Array.isArray(saved.data)){
+    users = saved.users;
+    data = saved.data;
+  }
+} catch(err) {
+  console.warn('Data lokal tidak dapat dibaca; menggunakan data awal aplikasi.', err);
+}
+// Simpan setiap kali tabel atau daftar pengguna diperbarui setelah perubahan data.
+const _updateTablesOriginal = updateTables;
+updateTables = function(){ savePwaState(); return _updateTablesOriginal.apply(this, arguments); };
+const _renderUserGridOriginal = renderUserGrid;
+renderUserGrid = function(){ savePwaState(); return _renderUserGridOriginal.apply(this, arguments); };
+const _doForgotOriginal = doForgot;
+doForgot = function(){ const result = _doForgotOriginal.apply(this, arguments); savePwaState(); return result; };
+
+// Status koneksi ditampilkan tanpa menghalangi penggunaan aplikasi.
+function updatePwaConnection(){
+  let el=document.getElementById('pwa-connection-status');
+  if(!el){
+    el=document.createElement('div');
+    el.id='pwa-connection-status';
+    el.style.cssText='position:fixed;right:12px;bottom:12px;z-index:500;font:600 11px sans-serif;padding:7px 11px;border-radius:20px;box-shadow:0 2px 8px #0002;';
+    document.body.appendChild(el);
+  }
+  const online=navigator.onLine;
+  el.textContent=online?'● Online':'● Offline — mode lokal';
+  el.style.background=online?'#ECFDF5':'#FFFBEB';
+  el.style.color=online?'#047857':'#B45309';
+}
+window.addEventListener('online',updatePwaConnection);
+window.addEventListener('offline',updatePwaConnection);
+updatePwaConnection();
+
+// Service Worker hanya didaftarkan pada HTTPS atau localhost.
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(()=>console.log('PWA Service Worker aktif'))
+      .catch(err=>console.warn('Service Worker gagal didaftarkan:',err));
+  });
+}
+
+</script>
+</body>
+</html>
